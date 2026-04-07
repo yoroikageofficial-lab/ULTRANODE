@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CULT OF SYMMETRICS // INTELLIGENCE TERMINAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:wght@300;400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #000000;
+  --bg2:     #080808;
+  --bg3:     #0d0d0d;
+  --bg4:     #111111;
+  --grid:    #0f0f0f;
+  --border:  #1a1a1a;
+  --border2: #222222;
+  --white:   #ffffff;
+  --dim:     #444444;
+  --mid:     #888888;
+  --cyan:    #00e5ff;
+  --cyan2:   #00b8cc;
+  --green:   #00ff88;
+  --green2:  #00cc6a;
+  --red:     #ff2244;
+  --red2:    #cc1133;
+  --purple:  #aa44ff;
+  --purple2: #7700cc;
+  --yellow:  #ffcc00;
+  --orange:  #ff6600;
+  --font:    'JetBrains Mono', 'Share Tech Mono', monospace;
+  --font-display: 'Orbitron', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font);
+  height: 100vh;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+}
+
+/* CRT SCANLINES */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.3;
+}
+
+/* GRID CANVAS BACKGROUND */
+#grid-canvas {
+  position: fixed; inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════ */
+#app {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 48px 1fr 180px;
+  grid-template-columns: 1fr;
+}
+
+/* HEADER */
+#header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border2);
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(20px);
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+#header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.4;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-ascii {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4em;
+  color: var(--white);
+  text-shadow: 0 0 20px rgba(255,255,255,0.5), 0 0 40px rgba(0,229,255,0.2);
+  animation: logoFlicker 8s ease-in-out infinite;
+}
+
+@keyframes logoFlicker {
+  0%,96%,100% { opacity: 1; }
+  97% { opacity: 0.3; }
+  98% { opacity: 1; }
+  99% { opacity: 0.5; }
+}
+
+.logo-tag {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  opacity: 0.7;
+  border-left: 1px solid var(--border2);
+  padding-left: 12px;
+}
+
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--mid);
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  background: rgba(0,229,255,0.02);
+}
+
+.status-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+.status-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.status-dot.cyan  { background: var(--cyan);  box-shadow: 0 0 6px var(--cyan);  }
+.status-dot.red   { background: var(--red);   box-shadow: 0 0 6px var(--red);   }
+
+@keyframes dotPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.meta-item {
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+}
+
+.meta-item span {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.agent-count {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  border: 1px solid var(--border2);
+  padding: 4px 12px;
+}
+
+.agent-count em {
+  color: var(--green);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* ── MAIN PANELS ── */
+#main {
+  display: grid;
+  grid-template-columns: 280px 1fr 280px;
+  border-bottom: 1px solid var(--border2);
+  overflow: hidden;
+}
+
+/* PANEL BASE */
+.panel {
+  border-right: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.panel:last-child { border-right: none; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: var(--mid);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title::before {
+  content: '//';
+  color: var(--border2);
+}
+
+.panel-badge {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  border: 1px solid;
+}
+
+.panel-badge.cyan  { color: var(--cyan);  border-color: var(--cyan2);  background: rgba(0,229,255,0.05); }
+.panel-badge.green { color: var(--green); border-color: var(--green2); background: rgba(0,255,136,0.05); }
+.panel-badge.red   { color: var(--red);   border-color: var(--red2);   background: rgba(255,34,68,0.05);  }
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+}
+
+.panel-body::-webkit-scrollbar { width: 2px; }
+.panel-body::-webkit-scrollbar-track { background: var(--bg); }
+.panel-body::-webkit-scrollbar-thumb { background: var(--border2); }
+
+/* ═══════════════════════════════════════
+   AGENT PANEL (LEFT)
+═══════════════════════════════════════ */
+#panel-agents { }
+
+.agent-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+}
+
+.agent-item.running::before  { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.agent-item.complete::before { background: var(--green); }
+.agent-item.error::before    { background: var(--red); }
+.agent-item.pending::before  { background: var(--dim); }
+
+.agent-item:hover { background: var(--bg3); }
+
+.agent-row1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.agent-id {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--mid);
+}
+
+.agent-status-tag {
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  padding: 2px 6px;
+  border: 1px solid;
+}
+
+.agent-status-tag.running  { color: var(--cyan);  border-color: var(--cyan2);  animation: statusBlink 1.5s ease-in-out infinite; }
+.agent-status-tag.complete { color: var(--green); border-color: var(--green2); }
+.agent-status-tag.error    { color: var(--red);   border-color: var(--red2);   }
+.agent-status-tag.pending  { color: var(--dim);   border-color: var(--border2);}
+
+@keyframes statusBlink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.agent-task {
+  font-size: 8px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-progress-track {
+  height: 1px;
+  background: var(--border);
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.agent-progress-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  transition: width 0.5s ease;
+}
+
+.agent-progress-fill.complete { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.agent-progress-fill.error    { background: var(--red);   box-shadow: 0 0 6px var(--red);   }
+
+.agent-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+
+/* CONSENSUS BLOCK */
+.consensus-block {
+  margin: 8px;
+  padding: 10px;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+}
+
+.consensus-title {
+  font-size: 7px;
+  letter-spacing: 0.25em;
+  color: var(--purple);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.consensus-title::before { content: '⬡'; }
+
+.consensus-winner {
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.consensus-winner-id {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  margin-bottom: 6px;
+  text-shadow: 0 0 12px rgba(255,255,255,0.3);
+}
+
+.confidence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 7px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.confidence-bar {
+  height: 1px;
+  background: var(--border);
+  position: relative;
+}
+
+.confidence-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--purple);
+  box-shadow: 0 0 4px var(--purple);
+  transition: width 1s ease;
+}
+
+/* ═══════════════════════════════════════
+   CORE ENGINE (CENTER)
+═══════════════════════════════════════ */
+#panel-core {
+  border-left: 1px solid var(--border2);
+  border-right: 1px solid var(--border2);
+}
+
+.core-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.core-stat {
+  padding: 10px 14px;
+  border-right: 1px solid var(--border);
+  cursor: default;
+  transition: background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.core-stat:last-child { border-right: none; }
+.core-stat:hover { background: var(--bg3); }
+
+.core-stat-label {
+  font-size: 7px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.core-stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.core-stat-value.cyan   { color: var(--cyan);   text-shadow: 0 0 20px rgba(0,229,255,0.4); }
+.core-stat-value.green  { color: var(--green);  text-shadow: 0 0 20px rgba(0,255,136,0.4); }
+.core-stat-value.red    { color: var(--red);    text-shadow: 0 0 20px rgba(255,34,68,0.4);  }
+.core-stat-value.white  { color: var(--white);  text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+
+.core-stat-sub {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+.core-stat-sub.up   { color: var(--green); }
+.core-stat-sub.down { color: var(--red);   }
+
+/* ASCII CUBE AREA */
+.core-cube-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 140px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.core-cube-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0,229,255,0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#core-ascii-cube {
+  font-size: 4.5px;
+  line-height: 1.0;
+  color: #1a3a44;
+  white-space: pre;
+  text-shadow: 0 0 4px rgba(0,229,255,0.3);
+  letter-spacing: 0.5px;
+  position: relative;
+  z-index: 2;
+}
+
+.cube-overlay-text {
+  position: absolute;
+  z-index: 3;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.5em;
+  color: rgba(0,229,255,0.15);
+  text-align: center;
+  pointer-events: none;
+  animation: overlayBreath 4s ease-in-out infinite;
+}
+
+@keyframes overlayBreath {
+  0%,100% { opacity: 0.3; letter-spacing: 0.5em; }
+  50% { opacity: 0.7; letter-spacing: 0.6em; }
+}
+
+/* MINI GRAPH */
+.core-graph-section {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.graph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.graph-title {
+  font-size: 7px;
+  letter-spacing: 0.25em;
+  color: var(--dim);
+}
+
+.graph-tabs {
+  display: flex;
+  gap: 0;
+}
+
+.graph-tab {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  padding: 2px 8px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+  background: none;
+}
+
+.graph-tab.active, .graph-tab:hover {
+  color: var(--cyan);
+  border-color: var(--cyan2);
+  background: rgba(0,229,255,0.05);
+}
+
+#price-canvas {
+  width: 100%;
+  display: block;
+}
+
+/* FLOW INDICATORS */
+.flow-section {
+  border-top: 1px solid var(--border);
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.flow-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.flow-label {
+  font-size: 7px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+}
+
+.flow-bar-wrap {
+  flex: 1;
+  margin: 0 10px;
+  height: 2px;
+  background: var(--border);
+  position: relative;
+}
+
+.flow-bar-inner {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: var(--green);
+  box-shadow: 0 0 4px var(--green);
+  transition: width 0.8s ease;
+}
+
+.flow-bar-inner.sell { background: var(--red); box-shadow: 0 0 4px var(--red); right: 0; left: auto; }
+
+.flow-val {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* ═══════════════════════════════════════
+   WALLET INTEL (RIGHT)
+═══════════════════════════════════════ */
+#panel-wallets { }
+
+.wallet-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+
+.wallet-item:hover { background: var(--bg3); }
+.wallet-item.expanded { background: var(--bg2); }
+
+.wallet-row1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3px;
+}
+
+.wallet-addr {
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.wallet-pnl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.wallet-pnl.pos { color: var(--green); }
+.wallet-pnl.neg { color: var(--red);   }
+
+.wallet-row2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.wallet-tag {
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  padding: 1px 5px;
+  border: 1px solid;
+}
+
+.wallet-tag.BOT_LOW      { color: #888;       border-color: #333; }
+.wallet-tag.BOT_HIGH     { color: var(--yellow); border-color: #664400; background: rgba(255,204,0,0.05); }
+.wallet-tag.SMART_MONEY  { color: var(--cyan);   border-color: var(--cyan2); background: rgba(0,229,255,0.05); }
+.wallet-tag.ANOMALOUS_GOD{ color: var(--purple); border-color: var(--purple2); background: rgba(170,68,255,0.05); animation: anomalyPulse 2s ease-in-out infinite; }
+.wallet-tag.SUPER_GOD    { color: var(--red);    border-color: var(--red2); background: rgba(255,34,68,0.08); animation: anomalyPulse 1.5s ease-in-out infinite; }
+
+@keyframes anomalyPulse {
+  0%,100% { box-shadow: none; }
+  50% { box-shadow: 0 0 8px rgba(170,68,255,0.3); }
+}
+
+.wallet-winrate {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+/* EXPANDED WALLET DETAILS */
+.wallet-details {
+  display: none;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.wallet-item.expanded .wallet-details { display: block; }
+
+.wallet-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.wallet-detail-item {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+
+.wallet-detail-item .key { color: var(--dim); }
+.wallet-detail-item .val { color: var(--white); }
+
+.wallet-txlist {
+  font-size: 7px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+}
+
+.wallet-txlist .tx-buy  { color: var(--green); }
+.wallet-txlist .tx-sell { color: var(--red);   }
+
+/* ═══════════════════════════════════════
+   EVENT LOG (BOTTOM)
+═══════════════════════════════════════ */
+#bottom {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  background: var(--bg);
+}
+
+#panel-log {
+  border-right: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+.log-title {
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--mid);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.log-pause-btn {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  background: none;
+  border: 1px solid var(--border2);
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.log-pause-btn:hover, .log-pause-btn.paused {
+  color: var(--yellow);
+  border-color: #664400;
+}
+
+.log-filter {
+  display: flex;
+  gap: 4px;
+}
+
+.log-filter-btn {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.log-filter-btn.active {
+  color: var(--white);
+  border-color: var(--border2);
+  background: rgba(255,255,255,0.04);
+}
+
+#log-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
+}
+
+#log-body::-webkit-scrollbar { width: 2px; }
+#log-body::-webkit-scrollbar-track { background: var(--bg); }
+#log-body::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.log-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 12px;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  animation: logEntry 0.2s ease forwards;
+}
+
+@keyframes logEntry {
+  from { opacity: 0; transform: translateX(-4px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.log-time {
+  color: var(--dim);
+  flex-shrink: 0;
+  font-size: 7px;
+}
+
+.log-tag {
+  flex-shrink: 0;
+  font-size: 7px;
+  padding: 0px 4px;
+  border: 1px solid;
+  letter-spacing: 0.15em;
+}
+
+.log-tag.SCAN  { color: var(--cyan);   border-color: var(--cyan2);   }
+.log-tag.WARN  { color: var(--yellow); border-color: #664400;        }
+.log-tag.EXEC  { color: var(--green);  border-color: var(--green2);  }
+.log-tag.ERROR { color: var(--red);    border-color: var(--red2);    }
+.log-tag.INFO  { color: var(--mid);    border-color: var(--border2); }
+.log-tag.ALERT { color: var(--purple); border-color: var(--purple2); animation: anomalyPulse 2s ease-in-out infinite; }
+
+.log-msg {
+  color: var(--mid);
+  flex: 1;
+}
+
+.log-msg .hl-addr   { color: var(--cyan);   }
+.log-msg .hl-green  { color: var(--green);  }
+.log-msg .hl-red    { color: var(--red);    }
+.log-msg .hl-purple { color: var(--purple); }
+.log-msg .hl-yellow { color: var(--yellow); }
+
+/* ═══════════════════════════════════════
+   COMMAND TERMINAL (BOTTOM RIGHT)
+═══════════════════════════════════════ */
+#panel-terminal {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+.terminal-title {
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--mid);
+}
+
+.terminal-indicator {
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  animation: terminalBlink 1s step-end infinite;
+}
+
+@keyframes terminalBlink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+#terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 10px;
+  font-size: 8px;
+  line-height: 1.8;
+  letter-spacing: 0.05em;
+}
+
+#terminal-output::-webkit-scrollbar { width: 2px; }
+#terminal-output::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.term-line {
+  color: var(--dim);
+  animation: logEntry 0.15s ease forwards;
+}
+
+.term-line.cmd { color: var(--cyan); }
+.term-line.out { color: var(--mid); }
+.term-line.ok  { color: var(--green); }
+.term-line.err { color: var(--red); }
+.term-line.warn{ color: var(--yellow); }
+.term-line.sys { color: var(--purple); }
+
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-top: 1px solid var(--border2);
+  padding: 6px 10px;
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+
+.terminal-prompt {
+  font-size: 9px;
+  color: var(--cyan);
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+#terminal-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  caret-color: var(--cyan);
+  cursor: text;
+  user-select: text;
+}
+
+/* GLITCH EFFECT */
+.glitch {
+  position: relative;
+}
+
+.glitch::before, .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+
+.glitch::before {
+  color: var(--cyan);
+  animation: glitch1 4s ease-in-out infinite;
+  clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+}
+
+.glitch::after {
+  color: var(--red);
+  animation: glitch2 4s ease-in-out infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 70%, 0 70%);
+}
+
+@keyframes glitch1 {
+  0%,94%,100% { transform: translateX(0); opacity: 0; }
+  95% { transform: translateX(-2px); opacity: 0.8; }
+  97% { transform: translateX(2px); opacity: 0.8; }
+}
+
+@keyframes glitch2 {
+  0%,94%,100% { transform: translateX(0); opacity: 0; }
+  96% { transform: translateX(2px); opacity: 0.7; }
+  98% { transform: translateX(-2px); opacity: 0.7; }
+}
+
+/* HOVER TOOLTIP */
+.tooltip {
+  position: fixed;
+  background: rgba(0,0,0,0.95);
+  border: 1px solid var(--border2);
+  padding: 6px 10px;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+  pointer-events: none;
+  z-index: 5000;
+  display: none;
+  max-width: 200px;
+  line-height: 1.6;
+  backdrop-filter: blur(10px);
+}
+
+/* BOT DETECTION BADGE */
+.bot-level {
+  font-size: 7px;
+  letter-spacing: 0.15em;
+  padding: 1px 5px;
+  border: 1px solid;
+}
+
+.bot-level.LOW   { color: #555; border-color: #333; }
+.bot-level.MID   { color: var(--yellow); border-color: #664400; }
+.bot-level.HIGH  { color: var(--orange); border-color: #552200; }
+.bot-level.GOD   { color: var(--red); border-color: var(--red2); animation: anomalyPulse 2s ease-in-out infinite; }
+.bot-level.SUPER_GOD { color: var(--purple); border-color: var(--purple2); animation: anomalyPulse 1s ease-in-out infinite; }
+
+/* SCANNING LINE */
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: scanLineAnim 6s linear infinite;
+}
+
+@keyframes scanLineAnim {
+  0%   { top: 0%;   opacity: 0; }
+  5%   { opacity: 0.4; }
+  95%  { opacity: 0.4; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* BOOT SEQUENCE OVERLAY */
+#boot-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: opacity 0.5s ease;
+}
+
+.boot-logo {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6em;
+  color: var(--cyan);
+  text-shadow: 0 0 30px rgba(0,229,255,0.5);
+}
+
+.boot-lines {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  line-height: 2;
+  text-align: left;
+  width: 360px;
+}
+
+.boot-line { opacity: 0; animation: bootLine 0.2s forwards; }
+.boot-bar-wrap {
+  width: 360px;
+  height: 2px;
+  background: var(--border2);
+  position: relative;
+  overflow: hidden;
+}
+.boot-bar-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  width: 0%;
+  transition: width 2s ease;
+}
+
+@keyframes bootLine { from{opacity:0;} to{opacity:1;} }
+
+/* ─── RESPONSIVE FLEX ─── */
+@media (max-width: 1200px) {
+  #main { grid-template-columns: 240px 1fr 240px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="grid-canvas"></canvas>
+<div id="tooltip" class="tooltip"></div>
+
+<!-- BOOT OVERLAY -->
+<div id="boot-overlay">
+  <div class="boot-logo glitch" data-text="CULT OF SYMMETRICS">CULT OF SYMMETRICS</div>
+  <div class="boot-lines" id="boot-lines"></div>
+  <div class="boot-bar-wrap">
+    <div class="boot-bar-fill" id="boot-bar"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+
+  <!-- ══ HEADER ══ -->
+  <div id="header">
+    <div class="header-logo">
+      <div class="logo-ascii glitch" data-text="⬡ COS // INTEL">⬡ COS // INTEL</div>
+      <div class="logo-tag">CLASSIFIED INTELLIGENCE TERMINAL v4.7.1</div>
+    </div>
+
+    <div class="header-status">
+      <div class="status-pill">
+        <div class="status-dot green"></div>
+        <span>SYSTEM ONLINE</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot cyan"></div>
+        <span>CHAIN SYNCED</span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot cyan"></div>
+        <span>LATENCY: <span id="latency-val">12ms</span></span>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot red"></div>
+        <span>THREATS: <span id="threat-count">0</span></span>
+      </div>
+    </div>
+
+    <div class="header-meta">
+      <div class="meta-item">BLOCK: <span id="block-num">285,441,023</span></div>
+      <div class="meta-item">SOL: <span id="sol-price">$148.72</span></div>
+      <div class="agent-count">AGENTS ACTIVE: <em id="active-agent-count">3</em></div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN PANELS ══ -->
+  <div id="main">
+
+    <!-- LEFT: AGENT PANEL -->
+    <div class="panel" id="panel-agents">
+      <div class="panel-header">
+        <div class="panel-title">AGENT DISPATCH</div>
+        <div class="panel-badge cyan" id="agent-count-badge">3 RUNNING</div>
+      </div>
+      <div class="panel-body" id="agent-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- CENTER: CORE ENGINE -->
+    <div class="panel" id="panel-core" style="border-left:1px solid var(--border2);border-right:1px solid var(--border2);">
+      <div class="panel-header">
+        <div class="panel-title">CORE ENGINE // TOKEN ANALYSIS</div>
+        <div class="panel-badge cyan" id="token-symbol-badge">$SOL</div>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;overflow:hidden;">
+
+        <!-- TOP STATS -->
+        <div class="core-top">
+          <div class="core-stat">
+            <div class="core-stat-label">PRICE</div>
+            <div class="core-stat-value cyan" id="token-price">$148.72</div>
+            <div class="core-stat-sub up" id="price-change">▲ +3.41%</div>
+          </div>
+          <div class="core-stat">
+            <div class="core-stat-label">24H VOLUME</div>
+            <div class="core-stat-value white" id="token-volume">$2.84B</div>
+            <div class="core-stat-sub" id="vol-change">◈ HIGH ACTIVITY</div>
+          </div>
+          <div class="core-stat">
+            <div class="core-stat-label">VELOCITY</div>
+            <div class="core-stat-value green" id="token-velocity">+4.2σ</div>
+            <div class="core-stat-sub up" id="vel-direction">▲ ACCELERATING</div>
+          </div>
+        </div>
+
+        <!-- ASCII CUBE -->
+        <div class="core-cube-section">
+          <div class="core-cube-bg"></div>
+          <div class="scan-line"></div>
+          <pre id="core-ascii-cube"></pre>
+          <div class="cube-overlay-text">SYMMETRICS</div>
+        </div>
+
+        <!-- GRAPH AREA -->
+        <div class="graph-header">
+          <div class="graph-title">PRICE ACTION // REAL-TIME</div>
+          <div class="graph-tabs">
+            <button class="graph-tab active" onclick="setGraphMode('price')">PRICE</button>
+            <button class="graph-tab" onclick="setGraphMode('volume')">VOLUME</button>
+            <button class="graph-tab" onclick="setGraphMode('flow')">FLOW</button>
+          </div>
+        </div>
+        <canvas id="price-canvas"></canvas>
+
+        <!-- FLOW INDICATORS -->
+        <div class="flow-section">
+          <div class="flow-row">
+            <div class="flow-label">BUY PRESSURE</div>
+            <div class="flow-bar-wrap">
+              <div class="flow-bar-inner" id="buy-bar" style="width:67%"></div>
+            </div>
+            <div class="flow-val" style="color:var(--green)" id="buy-pct">67%</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">SELL PRESSURE</div>
+            <div class="flow-bar-wrap">
+              <div class="flow-bar-inner sell" id="sell-bar" style="width:33%"></div>
+            </div>
+            <div class="flow-val" style="color:var(--red)" id="sell-pct">33%</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: WALLET INTEL -->
+    <div class="panel" id="panel-wallets">
+      <div class="panel-header">
+        <div class="panel-title">WALLET INTEL</div>
+        <div class="panel-badge red" id="wallet-count-badge">12 TRACKED</div>
+      </div>
+      <div class="panel-body" id="wallet-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ BOTTOM ══ -->
+  <div id="bottom">
+
+    <!-- EVENT LOG -->
+    <div id="panel-log">
+      <div class="log-header">
+        <div class="log-title">
+          ⬡ EVENT STREAM // LIVE
+        </div>
+        <div class="log-controls">
+          <div class="log-filter">
+            <button class="log-filter-btn active" onclick="setLogFilter('ALL')">ALL</button>
+            <button class="log-filter-btn" onclick="setLogFilter('SCAN')">SCAN</button>
+            <button class="log-filter-btn" onclick="setLogFilter('WARN')">WARN</button>
+            <button class="log-filter-btn" onclick="setLogFilter('EXEC')">EXEC</button>
+            <button class="log-filter-btn" onclick="setLogFilter('ALERT')">ALERT</button>
+          </div>
+          <button class="log-pause-btn" id="log-pause-btn" onclick="toggleLogPause()">⏸ PAUSE</button>
+        </div>
+      </div>
+      <div id="log-body"></div>
+    </div>
+
+    <!-- COMMAND TERMINAL -->
+    <div id="panel-terminal">
+      <div class="terminal-header">
+        <div class="terminal-title">// COMMAND INTERFACE</div>
+        <div class="terminal-indicator">● READY</div>
+      </div>
+      <div id="terminal-output"></div>
+      <div class="terminal-input-row">
+        <div class="terminal-prompt">⬡&gt;</div>
+        <input type="text" id="terminal-input" placeholder="scan SOL | track wallet | detect bundles | show inflow" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//   CULT OF SYMMETRICS — INTELLIGENCE TERMINAL ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+// ── STATE ──
+const STATE = {
+  agents: [],
+  wallets: [],
+  logLines: [],
+  logPaused: false,
+  logFilter: 'ALL',
+  graphMode: 'price',
+  priceHistory: [],
+  volumeHistory: [],
+  flowHistory: [],
+  currentToken: 'SOL',
+  currentPrice: 148.72,
+  currentVolume: 2.84e9,
+  threatCount: 0,
+  blockNum: 285441023,
+  solPrice: 148.72,
+};
+
+// ── BOOT SEQUENCE ──
+const bootMessages = [
+  '> INITIALIZING NEURAL SUBSTRATE...',
+  '> LOADING CRYPTOGRAPHIC KEYS...        [OK]',
+  '> CONNECTING TO SOLANA RPC...          [OK]',
+  '> SPAWNING AGENT CLUSTER (3 nodes)...  [OK]',
+  '> CALIBRATING BOT DETECTION ENGINE... [OK]',
+  '> INDEXING WALLET BEHAVIORAL DB...    [OK]',
+  '> ESTABLISHING ENCRYPTED CHANNEL...   [OK]',
+  '> CULT OF SYMMETRICS TERMINAL READY',
+];
+
+function runBoot() {
+  const container = document.getElementById('boot-lines');
+  const bar = document.getElementById('boot-bar');
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < bootMessages.length) {
+      const el = document.createElement('div');
+      el.className = 'boot-line';
+      el.style.animationDelay = '0s';
+      el.textContent = bootMessages[i];
+      container.appendChild(el);
+      bar.style.width = ((i + 1) / bootMessages.length * 100) + '%';
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(() => {
+        const overlay = document.getElementById('boot-overlay');
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          document.getElementById('app').style.display = 'grid';
+          startEngine();
+        }, 500);
+      }, 400);
+    }
+  }, 220);
+}
+
+// ── AGENT DATA ──
+const AGENT_DEFS = [
+  { id: 'AGENT-01', name: 'BLACKBOX-α', task: 'Scanning wallet cluster 0x7f..a2', status: 'running', progress: 73, result: null },
+  { id: 'AGENT-02', name: 'CODEX-β',    task: 'Bundle detection: last 500 blocks', status: 'complete', progress: 100, result: 'BOT_HIGH detected (conf: 0.91)' },
+  { id: 'AGENT-03', name: 'NEXUS-γ',    task: 'Flow analysis: SOL/USDC pair', status: 'running', progress: 41, result: null },
+  { id: 'AGENT-04', name: 'CIPHER-δ',   task: 'PnL computation: 12 wallets', status: 'complete', progress: 100, result: 'SMART_MONEY confirmed (conf: 0.87)' },
+  { id: 'AGENT-05', name: 'ORACLE-ε',   task: 'Cross-chain trace: ETH bridge', status: 'pending', progress: 0, result: null },
+];
+
+// ── WALLET DATA ──
+const WALLET_DEFS = [
+  { addr: '7fKm...aX9Q', pnl: +284.7, winrate: 91, tag: 'SMART_MONEY',   botLevel: 'LOW',  txCount: 847,  vol: '$4.2M',  age: '847d' },
+  { addr: '3nPq...Tz4R', pnl: +127.3, winrate: 78, tag: 'BOT_HIGH',      botLevel: 'HIGH', txCount: 12844,vol: '$892K',  age: '23d'  },
+  { addr: 'Bx7w...9KmL', pnl: -43.2,  winrate: 44, tag: 'BOT_LOW',       botLevel: 'LOW',  txCount: 203,  vol: '$88K',   age: '12d'  },
+  { addr: 'Fp2r...Qc8N', pnl: +612.8, winrate: 95, tag: 'ANOMALOUS_GOD', botLevel: 'GOD',  txCount: 29,   vol: '$18.7M', age: '312d' },
+  { addr: 'Yw3s...7dVm', pnl: +44.1,  winrate: 62, tag: 'BOT_LOW',       botLevel: 'MID',  txCount: 1204, vol: '$220K',  age: '67d'  },
+  { addr: '9xHk...2pAe', pnl: +1847.3,winrate: 99, tag: 'SUPER_GOD',     botLevel: 'SUPER_GOD', txCount: 7, vol: '$47.3M', age: '1204d' },
+  { addr: 'Lm6t...Rn3F', pnl: -12.8,  winrate: 38, tag: 'BOT_HIGH',      botLevel: 'HIGH', txCount: 8823, vol: '$1.1M',  age: '5d'   },
+  { addr: 'Qp8v...Jk1W', pnl: +88.4,  winrate: 71, tag: 'SMART_MONEY',   botLevel: 'LOW',  txCount: 412,  vol: '$670K',  age: '203d' },
+];
+
+// ── LOG EVENT TEMPLATES ──
+const LOG_TEMPLATES = [
+  { tag: 'SCAN',  msg: () => `Wallet cluster detected: <span class="hl-addr">${randAddr()}</span> + ${rnd(2,8)} linked wallets` },
+  { tag: 'WARN',  msg: () => `Bot bundle detected — <span class="hl-red">${rnd(3,12)} wallets</span> same-timestamp buy: $${rnd(1,99)}K` },
+  { tag: 'EXEC',  msg: () => `Buy executed: <span class="hl-addr">${randAddr()}</span> → <span class="hl-green">$${rnd(10,500)}K</span> SOL` },
+  { tag: 'SCAN',  msg: () => `Flow analysis complete: BUY ${rnd(50,80)}% / SELL ${rnd(20,50)}%` },
+  { tag: 'INFO',  msg: () => `Block <span class="hl-addr">${(STATE.blockNum++).toLocaleString()}</span> processed — ${rnd(200,800)} TXs` },
+  { tag: 'ALERT', msg: () => `ANOMALOUS pattern: <span class="hl-purple">${randAddr()}</span> — GOD-tier velocity detected` },
+  { tag: 'WARN',  msg: () => `Sandwich attack detected on TX <span class="hl-red">${randTx()}</span>` },
+  { tag: 'EXEC',  msg: () => `Sell executed: <span class="hl-addr">${randAddr()}</span> → <span class="hl-red">-$${rnd(5,200)}K</span> SOL` },
+  { tag: 'SCAN',  msg: () => `Smart money inflow: <span class="hl-green">$${rnd(100,999)}K</span> from <span class="hl-addr">${randAddr()}</span>` },
+  { tag: 'INFO',  msg: () => `Latency: <span class="hl-green">${rnd(8,24)}ms</span> — chain sync nominal` },
+  { tag: 'WARN',  msg: () => `Whale movement: <span class="hl-yellow">${rnd(1,9)}.${rnd(10,99)}M SOL</span> transferred` },
+  { tag: 'ALERT', msg: () => `BUNDLER cluster: <span class="hl-purple">${rnd(15,40)} wallets</span> identical TX at T+${rnd(0,2)}ms` },
+  { tag: 'EXEC',  msg: () => `Agent consensus: <span class="hl-green">WINNER SELECTED</span> — Agent-0${rnd(1,4)} (conf: 0.${rnd(80,99)})` },
+  { tag: 'SCAN',  msg: () => `Tracking <span class="hl-addr">${randAddr()}</span> — behavioral tag: <span class="hl-purple">SUPER_GOD</span>` },
+  { tag: 'ERROR', msg: () => `RPC timeout: endpoint ${rnd(1,3)} — failover to backup node` },
+];
+
+function randAddr() { return Math.random().toString(36).slice(2,6).toUpperCase() + '...' + Math.random().toString(36).slice(2,6).toUpperCase(); }
+function randTx()   { return '0x' + Math.random().toString(16).slice(2,10); }
+function rnd(a,b)   { return Math.floor(Math.random()*(b-a+1))+a; }
+function now()      { const d=new Date(); return d.toTimeString().slice(0,8); }
+
+// ── GRID CANVAS ──
+const gridCanvas = document.getElementById('grid-canvas');
+const gctx = gridCanvas.getContext('2d');
+const GRID = 44;
+let pulses = [], nodes = [];
+
+function resizeGrid() {
+  gridCanvas.width = window.innerWidth;
+  gridCanvas.height = window.innerHeight;
+  rebuildNodes();
+}
+
+function rebuildNodes() {
+  const w = gridCanvas.width, h = gridCanvas.height;
+  nodes = [];
+  const cols = Math.ceil(w/GRID)+1, rows = Math.ceil(h/GRID)+1;
+  for(let gy=0;gy<rows;gy++) for(let gx=0;gx<cols;gx++) {
+    nodes.push({x:gx*GRID,y:gy*GRID,state:0,alpha:0,char:' ',counter:Math.floor(Math.random()*500),cooldown:Math.random()*800+200});
+  }
+}
+
+function spawnGridPulse() {
+  const horiz = Math.random()>0.5;
+  const w=gridCanvas.width,h=gridCanvas.height;
+  if(horiz) {
+    const row=Math.floor(Math.random()*(h/GRID))*GRID;
+    if(!pulses.some(p=>p.horiz&&p.y===row)) pulses.push({x:-60,y:row,dx:2+Math.random()*2,dy:0,life:1,horiz:true});
+  } else {
+    const col=Math.floor(Math.random()*(w/GRID))*GRID;
+    if(!pulses.some(p=>!p.horiz&&p.x===col)) pulses.push({x:col,y:-60,dx:0,dy:2+Math.random()*2,life:1,horiz:false});
+  }
+}
+
+function drawGrid() {
+  const w=gridCanvas.width,h=gridCanvas.height;
+  gctx.clearRect(0,0,w,h);
+  gctx.strokeStyle='rgba(0,229,255,0.04)';
+  gctx.lineWidth=0.5;
+  gctx.beginPath();
+  for(let x=0;x<=w;x+=GRID){gctx.moveTo(x,0);gctx.lineTo(x,h);}
+  for(let y=0;y<=h;y+=GRID){gctx.moveTo(0,y);gctx.lineTo(w,y);}
+  gctx.stroke();
+
+  // Dormant dots
+  for(const n of nodes) {
+    if(n.state===0){
+      gctx.fillStyle='rgba(0,229,255,0.08)';
+      gctx.beginPath();gctx.arc(n.x,n.y,0.8,0,Math.PI*2);gctx.fill();
+    }
+  }
+
+  if(Math.random()<0.015) spawnGridPulse();
+
+  for(let i=pulses.length-1;i>=0;i--){
+    const p=pulses[i];
+    p.x+=p.dx;p.y+=p.dy;p.life-=0.003;
+    if(p.life<=0||p.x>w+80||p.y>h+80){pulses.splice(i,1);continue;}
+    const len=60;
+    const grad=p.horiz?gctx.createLinearGradient(p.x-len,p.y,p.x,p.y):gctx.createLinearGradient(p.x,p.y-len,p.x,p.y);
+    grad.addColorStop(0,'rgba(0,229,255,0)');
+    grad.addColorStop(1,`rgba(0,229,255,${0.5*p.life})`);
+    gctx.strokeStyle=grad;gctx.lineWidth=1;
+    gctx.beginPath();
+    if(p.horiz){gctx.moveTo(p.x-len,p.y);gctx.lineTo(p.x,p.y);}
+    else{gctx.moveTo(p.x,p.y-len);gctx.lineTo(p.x,p.y);}
+    gctx.stroke();
+    gctx.fillStyle=`rgba(0,229,255,${0.15*p.life})`;
+    gctx.beginPath();gctx.arc(p.x,p.y,5,0,Math.PI*2);gctx.fill();
+    gctx.fillStyle=`rgba(0,229,255,${0.9*p.life})`;
+    gctx.beginPath();gctx.arc(p.x,p.y,1.5,0,Math.PI*2);gctx.fill();
+  }
+
+  // Twinkle nodes
+  for(const n of nodes) {
+    n.counter++;
+    if(n.state===0){
+      if(n.counter>n.cooldown&&Math.random()<0.002){
+        n.state=1;n.alpha=0;n.char=Math.random()>0.5?'1':'0';n.counter=0;
+      }
+    } else if(n.state===1){
+      n.alpha+=0.04;if(n.alpha>=0.7){n.state=2;n.counter=0;}
+    } else if(n.state===2){
+      n.alpha=0.5+Math.sin(n.counter*0.08)*0.2;
+      if(n.counter>60){n.state=3;}
+    } else if(n.state===3){
+      n.alpha-=0.04;if(n.alpha<=0){n.state=0;n.alpha=0;n.cooldown=Math.random()*1000+500;}
+    }
+    if(n.state>0&&n.alpha>0){
+      gctx.fillStyle=`rgba(0,229,255,${Math.min(n.alpha,1)*0.6})`;
+      gctx.font='8px monospace';gctx.textAlign='center';gctx.textBaseline='middle';
+      gctx.fillText(n.char,n.x,n.y);
+    }
+  }
+
+  requestAnimationFrame(drawGrid);
+}
+
+// ── ASCII CUBE (CORE ENGINE) ──
+const cubeEl = document.getElementById('core-ascii-cube');
+const CW=52, CH=28, CS=10, CK2=32;
+const CK1=CW*CK2*3/(8*CS);
+let cA=0,cB=0,cC=0;
+
+const FACE_RAMPS = [
+  ' .,:;~!?|/\\()[]{}+*#@',
+  ' .`\':,;~^><!?][}{|\\/*',
+  ' .,;:~!|/\\+*#',
+  ' .,:;!|\\/*#@',
+  ' .`\':;~^|+*#@',
+  ' .,;~^|\\/*#',
+];
+
+function calcCXYZ(i,j,k){
+  return [
+    j*Math.sin(cA)*Math.sin(cB)*Math.cos(cC)-k*Math.cos(cA)*Math.sin(cB)*Math.cos(cC)+j*Math.cos(cA)*Math.sin(cC)+k*Math.sin(cA)*Math.sin(cC)+i*Math.cos(cB)*Math.cos(cC),
+    j*Math.cos(cA)*Math.cos(cC)+k*Math.sin(cA)*Math.cos(cC)-j*Math.sin(cA)*Math.sin(cB)*Math.sin(cC)+k*Math.cos(cA)*Math.sin(cB)*Math.sin(cC)-i*Math.cos(cB)*Math.sin(cC),
+    k*Math.cos(cA)*Math.cos(cB)-j*Math.sin(cA)*Math.cos(cB)+i*Math.sin(cB)
+  ];
+}
+
+function renderCoreCube() {
+  const buf=new Array(CW*CH).fill(' ');
+  const zbuf=new Float64Array(CW*CH);
+  const lx=0.5,ly=-0.7,lz=-0.5;
+  const ll=Math.sqrt(lx*lx+ly*ly+lz*lz);
+  const ld=[lx/ll,ly/ll,lz/ll];
+
+  function faceIntensity(nx,ny,nz){
+    const [rx,ry,rz]=calcCXYZ(nx,ny,nz);
+    return Math.max(0.1,Math.min(1,0.15+0.85*Math.max(0,-(rx*ld[0]+ry*ld[1]+rz*ld[2]))));
+  }
+
+  function plot(i,j,k,fi){
+    const [x,y,z]=calcCXYZ(i,j,k);
+    const ooz=1/(z+CK2);
+    const px=Math.floor(CW/2+CK1*ooz*x*2);
+    const py=Math.floor(CH/2+CK1*ooz*y);
+    if(px>=0&&px<CW&&py>=0&&py<CH){
+      const idx=py*CW+px;
+      if(ooz>zbuf[idx]){
+        zbuf[idx]=ooz;
+        const ramp=FACE_RAMPS[fi];
+        const inten=faceIntensity(fi===0?0:fi===1?0:fi===2?1:fi===3?-1:0, fi===4?1:fi===5?-1:0, fi===0?1:fi===1?-1:0);
+        const ci=Math.floor(inten*(ramp.length-1));
+        buf[idx]=ramp[Math.max(0,Math.min(ramp.length-1,ci))];
+      }
+    }
+  }
+
+  const st=0.5;
+  for(let u=-CS;u<CS;u+=st)for(let v=-CS;v<CS;v+=st){
+    plot(u,v,CS,0);plot(u,v,-CS,1);
+    plot(CS,u,v,2);plot(-CS,u,v,3);
+    plot(u,CS,v,4);plot(u,-CS,v,5);
+  }
+
+  let out='';
+  for(let y=0;y<CH;y++){for(let x=0;x<CW;x++)out+=buf[y*CW+x];out+='\n';}
+  cubeEl.textContent=out;
+  cA+=0.018;cB+=0.011;cC+=0.007;
+}
+
+// ── PRICE CANVAS GRAPH ──
+const priceCanvas = document.getElementById('price-canvas');
+const pctx = priceCanvas.getContext('2d');
+let graphMode = 'price';
+
+function setGraphMode(mode) {
+  graphMode = mode;
+  document.querySelectorAll('.graph-tab').forEach(t=>{
+    t.classList.toggle('active', t.textContent.toLowerCase()===mode);
+  });
+}
+
+function resizePriceCanvas() {
+  const parent = priceCanvas.parentElement;
+  priceCanvas.width = parent.offsetWidth;
+  priceCanvas.height = 70;
+}
+
+function drawPriceGraph() {
+  const w=priceCanvas.width, h=priceCanvas.height;
+  pctx.clearRect(0,0,w,h);
+
+  let data;
+  let color;
+  if(graphMode==='price') { data=STATE.priceHistory; color='#00e5ff'; }
+  else if(graphMode==='volume') { data=STATE.volumeHistory; color='#00ff88'; }
+  else { data=STATE.flowHistory; color='#aa44ff'; }
+
+  if(data.length<2) return;
+
+  const min=Math.min(...data), max=Math.max(...data);
+  const range=max-min||1;
+
+  // Grid lines
+  pctx.strokeStyle='rgba(0,229,255,0.05)';
+  pctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){
+    const y=h/4*i;
+    pctx.beginPath();pctx.moveTo(0,y);pctx.lineTo(w,y);pctx.stroke();
+  }
+
+  // Fill
+  const grad=pctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,color+'33');
+  grad.addColorStop(1,color+'00');
+  pctx.fillStyle=grad;
+  pctx.beginPath();
+  pctx.moveTo(0,h);
+  data.forEach((v,i)=>{
+    const x=w*(i/(data.length-1));
+    const y=h-(h*0.8*((v-min)/range))-h*0.1;
+    if(i===0) pctx.lineTo(x,y); else pctx.lineTo(x,y);
+  });
+  pctx.lineTo(w,h);pctx.closePath();pctx.fill();
+
+  // Line
+  pctx.strokeStyle=color;
+  pctx.lineWidth=1.5;
+  pctx.shadowColor=color;
+  pctx.shadowBlur=6;
+  pctx.beginPath();
+  data.forEach((v,i)=>{
+    const x=w*(i/(data.length-1));
+    const y=h-(h*0.8*((v-min)/range))-h*0.1;
+    if(i===0) pctx.moveTo(x,y); else pctx.lineTo(x,y);
+  });
+  pctx.stroke();
+  pctx.shadowBlur=0;
+
+  // Latest dot
+  const last=data[data.length-1];
+  const lx2=w-1;
+  const ly2=h-(h*0.8*((last-min)/range))-h*0.1;
+  pctx.fillStyle=color;
+  pctx.shadowColor=color;pctx.shadowBlur=8;
+  pctx.beginPath();pctx.arc(lx2,ly2,3,0,Math.PI*2);pctx.fill();
+  pctx.shadowBlur=0;
+}
+
+// ── RENDER AGENTS ──
+function renderAgents() {
+  const list = document.getElementById('agent-list');
+
+  // Build agent items
+  let html = '';
+  STATE.agents.forEach((ag,i) => {
+    const statusClass = ag.status;
+    const fillClass = ag.status==='running'?'':''+ag.status;
+    html += `
+    <div class="agent-item ${ag.status}" data-i="${i}" onclick="clickAgent(${i})">
+      <div class="agent-row1">
+        <div class="agent-id">${ag.id} // ${ag.name}</div>
+        <div class="agent-status-tag ${ag.status}">${ag.status.toUpperCase()}</div>
+      </div>
+      <div class="agent-task">${ag.task}</div>
+      <div class="agent-progress-track">
+        <div class="agent-progress-fill ${fillClass}" style="width:${ag.progress}%"></div>
+      </div>
+      <div class="agent-meta">
+        <span>${ag.progress}% complete</span>
+        <span>${ag.result ? ag.result.slice(0,28)+'...' : '---'}</span>
+      </div>
+    </div>`;
+  });
+
+  // Consensus block
+  const winner = STATE.agents.find(a=>a.status==='complete'&&a.result&&a.result.includes('SMART_MONEY'));
+  html += `
+  <div class="consensus-block">
+    <div class="consensus-title">AGENT CONSENSUS</div>
+    <div class="consensus-winner">⬡ WINNER SELECTED</div>
+    <div class="consensus-winner-id">${winner ? winner.name : 'CIPHER-δ'}</div>
+    <div class="confidence-row"><span>CONFIDENCE</span><span style="color:var(--green)">0.87</span></div>
+    <div class="confidence-bar"><div class="confidence-fill" style="width:87%"></div></div>
+    <div style="margin-top:6px;font-size:7px;color:var(--dim);line-height:1.8;">
+      TESTS: 40/40 &nbsp;&nbsp; CORRECTNESS: 0.91<br>
+      RISK: LOW &nbsp;&nbsp; COMPLEXITY: 0.44
+    </div>
+  </div>`;
+
+  list.innerHTML = html;
+
+  // Running count
+  const running = STATE.agents.filter(a=>a.status==='running').length;
+  document.getElementById('active-agent-count').textContent = running;
+  document.getElementById('agent-count-badge').textContent = running + ' RUNNING';
+}
+
+function clickAgent(i) {
+  const ag = STATE.agents[i];
+  addTerminalLine(`> inspect agent ${ag.id}`, 'cmd');
+  addTerminalLine(`ID: ${ag.id} | NAME: ${ag.name}`, 'out');
+  addTerminalLine(`TASK: ${ag.task}`, 'out');
+  addTerminalLine(`STATUS: ${ag.status.toUpperCase()} | PROGRESS: ${ag.progress}%`, 'out');
+  if(ag.result) addTerminalLine(`RESULT: ${ag.result}`, 'ok');
+}
+
+// ── RENDER WALLETS ──
+function renderWallets() {
+  const list = document.getElementById('wallet-list');
+  let html = '';
+  STATE.wallets.forEach((w,i) => {
+    const pnlSign = w.pnl > 0 ? '+' : '';
+    const pnlClass = w.pnl > 0 ? 'pos' : 'neg';
+    html += `
+    <div class="wallet-item" data-i="${i}" onclick="toggleWallet(${i})">
+      <div class="wallet-row1">
+        <div class="wallet-addr">${w.addr}</div>
+        <div class="wallet-pnl ${pnlClass}">${pnlSign}${w.pnl.toFixed(1)}%</div>
+      </div>
+      <div class="wallet-row2">
+        <div class="wallet-tag ${w.tag}">${w.tag}</div>
+        <div class="wallet-winrate">WR: ${w.winrate}%</div>
+        <div class="bot-level ${w.botLevel}">${w.botLevel}</div>
+      </div>
+      <div class="wallet-details" id="wallet-detail-${i}">
+        <div class="wallet-detail-grid">
+          <div class="wallet-detail-item"><span class="key">TX COUNT: </span><span class="val">${w.txCount.toLocaleString()}</span></div>
+          <div class="wallet-detail-item"><span class="key">VOLUME: </span><span class="val">${w.vol}</span></div>
+          <div class="wallet-detail-item"><span class="key">AGE: </span><span class="val">${w.age}</span></div>
+          <div class="wallet-detail-item"><span class="key">WINRATE: </span><span class="val" style="color:var(--green)">${w.winrate}%</span></div>
+        </div>
+        <div class="wallet-txlist">
+          <span class="tx-buy">▲ BUY  </span>+${rnd(1,50)}K SOL @ ${(STATE.currentPrice*(0.9+Math.random()*0.2)).toFixed(2)}<br>
+          <span class="tx-sell">▼ SELL </span>-${rnd(1,30)}K SOL @ ${(STATE.currentPrice*(0.9+Math.random()*0.2)).toFixed(2)}<br>
+          <span class="tx-buy">▲ BUY  </span>+${rnd(1,100)}K SOL @ ${(STATE.currentPrice*(0.9+Math.random()*0.2)).toFixed(2)}
+        </div>
+      </div>
+    </div>`;
+  });
+  list.innerHTML = html;
+  document.getElementById('wallet-count-badge').textContent = STATE.wallets.length + ' TRACKED';
+}
+
+function toggleWallet(i) {
+  const item = document.querySelector(`.wallet-item[data-i="${i}"]`);
+  item.classList.toggle('expanded');
+  const w = STATE.wallets[i];
+  if(item.classList.contains('expanded')) {
+    addTerminalLine(`> track wallet ${w.addr}`, 'cmd');
+    addTerminalLine(`TAG: ${w.tag} | BOT LEVEL: ${w.botLevel}`, w.tag==='SUPER_GOD'||w.tag==='ANOMALOUS_GOD'?'warn':'out');
+    addTerminalLine(`PnL: ${w.pnl>0?'+':''}${w.pnl.toFixed(1)}% | WINRATE: ${w.winrate}%`, 'ok');
+  }
+}
+
+// ── EVENT LOG ──
+function addLog(tag, msgFn) {
+  if(STATE.logPaused) return;
+  if(STATE.logFilter!=='ALL' && STATE.logFilter!==tag) return;
+
+  const logBody = document.getElementById('log-body');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `
+    <span class="log-time">${now()}</span>
+    <span class="log-tag ${tag}">${tag}</span>
+    <span class="log-msg">${msgFn()}</span>
+  `;
+  logBody.appendChild(line);
+
+  // Keep max 200 lines
+  while(logBody.children.length > 200) logBody.removeChild(logBody.firstChild);
+
+  // Auto-scroll
+  logBody.scrollTop = logBody.scrollHeight;
+
+  // Threat count
+  if(tag==='ALERT'||tag==='WARN'||tag==='ERROR') {
+    STATE.threatCount++;
+    document.getElementById('threat-count').textContent = STATE.threatCount;
+  }
+}
+
+function setLogFilter(filter) {
+  STATE.logFilter = filter;
+  document.querySelectorAll('.log-filter-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent===filter||filter==='ALL'&&b.textContent==='ALL');
+  });
+}
+
+function toggleLogPause() {
+  STATE.logPaused = !STATE.logPaused;
+  const btn = document.getElementById('log-pause-btn');
+  btn.textContent = STATE.logPaused ? '▶ RESUME' : '⏸ PAUSE';
+  btn.classList.toggle('paused', STATE.logPaused);
+}
+
+// ── TERMINAL ──
+function addTerminalLine(text, cls='out') {
+  const out = document.getElementById('terminal-output');
+  const line = document.createElement('div');
+  line.className = `term-line ${cls}`;
+  line.textContent = text;
+  out.appendChild(line);
+  while(out.children.length > 80) out.removeChild(out.firstChild);
+  out.scrollTop = out.scrollHeight;
+}
+
+const COMMANDS = {
+  'scan': (args) => {
+    const token = args[0]||'SOL';
+    addTerminalLine(`Initiating deep scan: ${token}...`, 'sys');
+    setTimeout(()=>{
+      addTerminalLine(`SCAN COMPLETE: ${token}`, 'ok');
+      addTerminalLine(`Price: $${STATE.currentPrice.toFixed(2)} | Vol: $${(STATE.currentVolume/1e9).toFixed(2)}B`, 'out');
+      addTerminalLine(`Bot activity: ${rnd(12,45)}% | Smart money: ${rnd(3,15)} wallets`, 'out');
+      addLog('SCAN', ()=>`Manual scan triggered for <span class="hl-addr">${token}</span> — ${rnd(200,900)} TXs analyzed`);
+    }, 600);
+  },
+  'track': (args) => {
+    if(!args[0]) { addTerminalLine('Usage: track wallet <address>', 'err'); return; }
+    addTerminalLine(`Tracking: ${args.slice(1).join(' ')||args[0]}...`, 'sys');
+    setTimeout(()=>{
+      addTerminalLine(`WALLET INDEXED`, 'ok');
+      addTerminalLine(`Behavioral tag: ${['SMART_MONEY','BOT_HIGH','ANOMALOUS_GOD'][rnd(0,2)]}`, 'warn');
+      addTerminalLine(`Historical winrate: ${rnd(40,98)}%`, 'out');
+    }, 400);
+  },
+  'detect': (args) => {
+    addTerminalLine(`Running bundle detection...`, 'sys');
+    setTimeout(()=>{
+      const found = Math.random()>0.4;
+      if(found) {
+        addTerminalLine(`⚠ BUNDLES DETECTED`, 'err');
+        addTerminalLine(`${rnd(3,20)} wallets — identical timestamps ±${rnd(0,3)}ms`, 'warn');
+        addTerminalLine(`Classification: ${['BOT_HIGH','GOD','SUPER_GOD'][rnd(0,2)]}`, 'err');
+        addLog('ALERT', ()=>`Bundle detection: <span class="hl-purple">${rnd(3,20)} coordinated wallets</span> identified`);
+      } else {
+        addTerminalLine(`No bundles detected in last 100 blocks`, 'ok');
+      }
+    }, 800);
+  },
+  'show': (args) => {
+    const what = args[0]||'inflow';
+    addTerminalLine(`Fetching ${what} data...`, 'sys');
+    setTimeout(()=>{
+      if(what==='inflow') {
+        addTerminalLine(`NET INFLOW: +$${rnd(1,99)}.${rnd(10,99)}M`, 'ok');
+        addTerminalLine(`TOP SOURCE: ${randAddr()} ($${rnd(100,999)}K)`, 'out');
+        addTerminalLine(`SMART MONEY RATIO: ${rnd(15,40)}%`, 'out');
+      } else if(what==='agents') {
+        STATE.agents.forEach(a=>addTerminalLine(`${a.id}: ${a.status.toUpperCase()} — ${a.task}`, a.status==='running'?'sys':a.status==='complete'?'ok':'warn'));
+      } else if(what==='wallets') {
+        STATE.wallets.slice(0,5).forEach(w=>addTerminalLine(`${w.addr} — ${w.tag} — PnL:${w.pnl>0?'+':''}${w.pnl.toFixed(1)}%`, 'out'));
+      } else {
+        addTerminalLine(`Unknown target: ${what}`, 'err');
+      }
+    }, 300);
+  },
+  'clear': () => { document.getElementById('terminal-output').innerHTML = ''; },
+  'help': () => {
+    addTerminalLine('AVAILABLE COMMANDS:', 'sys');
+    addTerminalLine('  scan <TOKEN>         — Deep token analysis', 'out');
+    addTerminalLine('  track wallet <ADDR>  — Index wallet behavior', 'out');
+    addTerminalLine('  detect bundles       — Bundle / bot detection', 'out');
+    addTerminalLine('  show inflow          — Capital flow analysis', 'out');
+    addTerminalLine('  show agents          — Agent status report', 'out');
+    addTerminalLine('  show wallets         — Top wallet intel', 'out');
+    addTerminalLine('  clear                — Clear terminal', 'out');
+  },
+};
+
+document.getElementById('terminal-input').addEventListener('keydown', (e) => {
+  if(e.key!=='Enter') return;
+  const val = e.target.value.trim();
+  if(!val) return;
+  addTerminalLine(`⬡> ${val}`, 'cmd');
+  e.target.value = '';
+
+  const parts = val.toLowerCase().split(' ').filter(Boolean);
+  const cmd = parts[0];
+  const args = parts.slice(1);
+
+  if(COMMANDS[cmd]) { COMMANDS[cmd](args); }
+  else { addTerminalLine(`Command not found: ${cmd}. Type 'help' for commands.`, 'err'); }
+});
+
+// ── LIVE DATA SIMULATION ──
+function updateLiveData() {
+  // Price drift
+  STATE.currentPrice *= (1 + (Math.random()-0.48)*0.002);
+  STATE.currentVolume *= (1 + (Math.random()-0.5)*0.01);
+
+  // Price history
+  STATE.priceHistory.push(STATE.currentPrice);
+  if(STATE.priceHistory.length>80) STATE.priceHistory.shift();
+
+  // Volume history
+  STATE.volumeHistory.push(STATE.currentVolume/1e8);
+  if(STATE.volumeHistory.length>80) STATE.volumeHistory.shift();
+
+  // Flow history
+  const buyPct = 40+Math.sin(Date.now()/5000)*20+Math.random()*15;
+  STATE.flowHistory.push(buyPct);
+  if(STATE.flowHistory.length>80) STATE.flowHistory.shift();
+
+  // Update DOM stats
+  const startPrice = STATE.priceHistory[0]||STATE.currentPrice;
+  const changePct = ((STATE.currentPrice-startPrice)/startPrice*100);
+  document.getElementById('token-price').textContent = '$'+STATE.currentPrice.toFixed(2);
+  document.getElementById('sol-price').textContent = '$'+STATE.currentPrice.toFixed(2);
+  const changeEl = document.getElementById('price-change');
+  changeEl.textContent = (changePct>=0?'▲ +':'▼ ')+changePct.toFixed(2)+'%';
+  changeEl.className = 'core-stat-sub ' + (changePct>=0?'up':'down');
+
+  document.getElementById('token-volume').textContent = '$'+(STATE.currentVolume/1e9).toFixed(2)+'B';
+
+  // Velocity
+  const vel = (Math.random()*6-1).toFixed(1);
+  document.getElementById('token-velocity').textContent = (vel>0?'+':'')+vel+'σ';
+  document.getElementById('vel-direction').textContent = vel>0?'▲ ACCELERATING':'▼ DECELERATING';
+
+  // Buy/Sell pressure
+  const bp = Math.max(20,Math.min(80,buyPct));
+  const sp = 100-bp;
+  document.getElementById('buy-bar').style.width = bp+'%';
+  document.getElementById('sell-bar').style.width = sp+'%';
+  document.getElementById('buy-pct').textContent = Math.round(bp)+'%';
+  document.getElementById('sell-pct').textContent = Math.round(sp)+'%';
+
+  // Block number
+  STATE.blockNum += rnd(1,4);
+  document.getElementById('block-num').textContent = STATE.blockNum.toLocaleString();
+
+  // Latency
+  document.getElementById('latency-val').textContent = rnd(8,28)+'ms';
+
+  // Agent progress
+  STATE.agents.forEach(ag=>{
+    if(ag.status==='running') {
+      ag.progress = Math.min(100, ag.progress + rnd(0,3));
+      if(ag.progress>=100) {
+        ag.status='complete';
+        ag.result='Analysis complete (conf: 0.'+rnd(80,99)+')';
+        addLog('EXEC',()=>`Agent <span class="hl-green">${ag.id}</span> task complete — consensus candidate`);
+      }
+    }
+  });
+
+  // Occasionally restart a completed agent
+  if(Math.random()<0.005) {
+    const done=STATE.agents.filter(a=>a.status==='complete');
+    if(done.length>0) {
+      const ag=done[Math.floor(Math.random()*done.length)];
+      ag.status='running';ag.progress=0;ag.result=null;
+      ag.task=['Scanning wallet cluster '+randAddr(),'Detecting MEV bots: block range','Flow analysis: SOL pair','Cross-referencing bundle timestamps'][rnd(0,3)];
+    }
+  }
+
+  renderAgents();
+  drawPriceGraph();
+}
+
+// ── RANDOM LOG EVENTS ──
+function emitLogEvent() {
+  if(!STATE.logPaused) {
+    const t = LOG_TEMPLATES[Math.floor(Math.random()*LOG_TEMPLATES.length)];
+    addLog(t.tag, t.msg);
+  }
+}
+
+// ── TOOLTIP ──
+const tooltipEl = document.getElementById('tooltip');
+document.addEventListener('mousemove', (e) => {
+  const target = e.target.closest('[data-tip]');
+  if(target) {
+    tooltipEl.style.display = 'block';
+    tooltipEl.style.left = (e.clientX+12)+'px';
+    tooltipEl.style.top = (e.clientY+12)+'px';
+    tooltipEl.textContent = target.dataset.tip;
+  } else {
+    tooltipEl.style.display = 'none';
+  }
+});
+
+// ── MAIN ENGINE START ──
+function startEngine() {
+  // Init data
+  STATE.agents = AGENT_DEFS.map(a=>({...a}));
+  STATE.wallets = WALLET_DEFS.map(w=>({...w}));
+
+  // Seed price history
+  let p = 145;
+  for(let i=0;i<80;i++){p*=(1+(Math.random()-0.48)*0.003);STATE.priceHistory.push(p);}
+  STATE.currentPrice = p;
+
+  // Seed volume history
+  for(let i=0;i<80;i++) STATE.volumeHistory.push(2.5+Math.random()*0.8);
+  for(let i=0;i<80;i++) STATE.flowHistory.push(40+Math.sin(i/5)*20+Math.random()*10);
+
+  renderAgents();
+  renderWallets();
+  resizePriceCanvas();
+  resizeGrid();
+
+  // Initial terminal messages
+  addTerminalLine('CULT OF SYMMETRICS — INTELLIGENCE TERMINAL', 'sys');
+  addTerminalLine('CLEARANCE LEVEL: OMEGA-7', 'sys');
+  addTerminalLine('Type "help" for available commands.', 'out');
+
+  // Initial log burst
+  for(let i=0;i<8;i++) {
+    setTimeout(()=>emitLogEvent(), i*180);
+  }
+
+  // Ongoing intervals
+  setInterval(renderCoreCube, 40);
+  setInterval(updateLiveData, 1200);
+
+  // Variable-rate log scheduler
+  function scheduleLog() {
+    setTimeout(()=>{emitLogEvent();scheduleLog();}, 600+Math.random()*2400);
+  }
+  scheduleLog();
+
+  // Start grid
+  drawGrid();
+}
+
+// ── INIT ──
+window.addEventListener('resize', ()=>{
+  resizeGrid();
+  resizePriceCanvas();
+  drawPriceGraph();
+});
+
+runBoot();
+</script>
+</body>
+</html>
